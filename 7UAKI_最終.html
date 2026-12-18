@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7UAKI — 繪圖接案作品集</title>
+  <meta name="description" content="7UAKI 個人繪圖接案作品集：角色立繪、場景插畫與商業視覺委託。" />
+
+  <!-- 字體：德拉黑體（Dela Gothic One）搭配黑體（Space Grotesk + Noto Sans TC） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. 設計系統變數（中性俐落與暖調平衡：暖灰白 + 炭黑 + 亮橘紅）
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F3F0EA;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #E8E4DC;
+      --ink-primary: #151518;
+      --ink-muted: #52525A;
+      --accent-orange: #FF5722;
+      --accent-orange-text: #B8380F;
+      --accent-glow: rgba(255, 87, 34, 0.18);
+      --border-subtle: rgba(21, 21, 24, 0.11);
+      --border-strong: rgba(21, 21, 24, 0.24);
+
+      --font-display: "Dela Gothic One", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-sans: "Space Grotesk", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+      --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card: 0 8px 24px rgba(21, 21, 24, 0.06);
+      --shadow-card-hover: 0 18px 38px rgba(21, 21, 24, 0.12), 0 0 24px rgba(255, 87, 34, 0.14);
+      --shadow-lightbox: 0 28px 68px rgba(21, 21, 24, 0.26);
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-control: 4px;
+      --container-max: 1160px;
+      --scroll-ratio: 0;
+    }
+
+    /* ==========================================================================
+       2. 基礎設定與無障礙焦點
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 極淡細格線底紋（中性結構感） */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(21, 21, 24, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 21, 24, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 25%, rgba(0, 0, 0, 0.9), transparent 86%);
+    }
+
+    /* ==========================================================================
+       整體頁面大視覺動畫層（結合俐落幾何光環與溫潤光帶，僅用 transform/opacity）
+       ========================================================================== */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+
+    .ambient-orb--sun {
+      top: -18vmax;
+      right: -12vmax;
+      width: 58vmax;
+      height: 58vmax;
+      background: radial-gradient(
+        circle at center,
+        rgba(255, 87, 34, 0.13) 0%,
+        rgba(232, 160, 108, 0.08) 44%,
+        transparent 72%
+      );
+      transform: translate3d(0, calc(var(--scroll-ratio) * -18vh), 0);
+      animation: orbBreathe 14s var(--ease-expo) infinite alternate;
+    }
+
+    .ambient-orb--meadow {
+      bottom: -24vmax;
+      left: -14vmax;
+      width: 52vmax;
+      height: 52vmax;
+      background: radial-gradient(
+        circle at center,
+        rgba(21, 21, 24, 0.05) 0%,
+        rgba(255, 87, 34, 0.06) 46%,
+        transparent 74%
+      );
+      transform: translate3d(0, calc(var(--scroll-ratio) * 20vh), 0);
+      animation: orbFloat 18s var(--ease-expo) infinite alternate;
+    }
+
+    .ambient-ribbon {
+      position: absolute;
+      top: 10%;
+      left: -15%;
+      width: 130%;
+      height: 34vh;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.56) 38%,
+        rgba(255, 87, 34, 0.08) 54%,
+        transparent 100%
+      );
+      transform: translate3d(0, calc(var(--scroll-ratio) * 26vh), 0) rotate(-12deg);
+      animation: ribbonDrift 15s var(--ease-expo) infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .ambient-halo {
+      position: absolute;
+      right: -14vmax;
+      top: -8vmax;
+      width: 68vmax;
+      height: 68vmax;
+      border-radius: 50%;
+      border: 1px solid rgba(21, 21, 24, 0.08);
+      transform: translate3d(0, calc(var(--scroll-ratio) * -14vh), 0);
+      will-change: transform;
+    }
+
+    .ambient-halo::after {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 87, 34, 0.22);
+      animation: haloSpin 52s linear infinite;
+    }
+
+    @keyframes orbBreathe {
+      0% {
+        opacity: 0.72;
+        margin-right: 0;
+      }
+      100% {
+        opacity: 1;
+        margin-right: 3vmax;
+      }
+    }
+
+    @keyframes orbFloat {
+      0% {
+        opacity: 0.68;
+        margin-left: 0;
+      }
+      100% {
+        opacity: 0.96;
+        margin-left: 4vmax;
+      }
+    }
+
+    @keyframes ribbonDrift {
+      0% {
+        opacity: 0.6;
+        margin-left: -2%;
+      }
+      100% {
+        opacity: 0.95;
+        margin-left: 2%;
+      }
+    }
+
+    @keyframes haloSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-orange-text);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 300;
+      padding: 10px 18px;
+      border-radius: var(--radius-control);
+      background-color: var(--ink-primary);
+      color: var(--bg-surface);
+      font-weight: 700;
+      text-decoration: none;
+      transform: translateY(-160px);
+      transition: transform 0.25s var(--ease-expo);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(20px, 4vw, 40px);
+    }
+
+    /* ==========================================================================
+       3. 頂部閱讀進度條 & 導覽列（捲動超過一屏後加上毛玻璃背景）
+       ========================================================================== */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 200;
+      pointer-events: none;
+      background-color: rgba(21, 21, 24, 0.07);
+    }
+
+    .reading-progress__bar {
+      width: 100%;
+      height: 100%;
+      background-color: var(--accent-orange);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      padding-block: 18px;
+      border-bottom: 1px solid transparent;
+      transition:
+        background-color 0.45s var(--ease-expo),
+        border-color 0.45s var(--ease-expo),
+        backdrop-filter 0.45s var(--ease-expo);
+    }
+
+    /* 向下捲動超過一屏（100vh）後啟用毛玻璃背景 */
+    .site-header.is-scrolled {
+      background-color: rgba(243, 240, 234, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .brand-logo__dot {
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent-orange);
+      transform: skewX(-14deg);
+      box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.14);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding-block: 4px;
+      transition: color 0.35s var(--ease-expo);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background-color: var(--accent-orange);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.35s var(--ease-expo);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink-primary);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* ==========================================================================
+       4. Hero 首屏（姓名、一句話定位、互動式主視覺、1 個行動呼籲按鈕）
+       ========================================================================== */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding-top: 98px;
+      padding-bottom: 68px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      align-items: center;
+      gap: clamp(32px, 5vw, 72px);
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-orange-text);
+      margin-bottom: 14px;
+    }
+
+    .hero-tag::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background-color: var(--accent-orange);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 8.2vw, 6.2rem);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+word-spacing: 0.5em;
+      margin: 0 0 20px;
+      color: var(--ink-primary);
+    }
+
+    /* Hero 標題下方：藝術家名言垂直跑馬燈 */
+    .hero-quote {
+      display: block;
+      max-width: 48ch;
+      margin: -10px 0 18px;
+      padding: 0;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      line-height: 1.7;
+      text-align: left;
+    }
+
+    .hero-quote__viewport {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-quote__line {
+      display: block;
+      transform: translateY(0);
+      opacity: 1;
+      transition:
+        transform 0.42s var(--ease-expo),
+        opacity 0.32s var(--ease-expo);
+      will-change: transform, opacity;
+    }
+
+    .hero-quote__line.is-exiting {
+      transform: translateY(-110%);
+      opacity: 0;
+    }
+
+    .hero-quote__line.is-entering {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+
+    .hero-quote__author {
+      margin-left: 0.5em;
+      color: var(--accent-orange-text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero-positioning {
+      font-size: clamp(1.12rem, 2vw, 1.42rem);
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 34ch;
+      margin: 0 0 36px;
+    }
+
+    .hero-positioning strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    /* 主要行動呼籲按鈕：俐落底色滑動＋微幅縮放 */
+    .btn-cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 30px;
+      border-radius: var(--radius-control);
+      background-color: var(--ink-primary);
+      color: var(--bg-surface);
+      border: 1.5px solid var(--ink-primary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 10px 24px rgba(21, 21, 24, 0.12);
+      transition:
+        transform 0.4s var(--ease-expo),
+        color 0.4s var(--ease-expo),
+        border-color 0.4s var(--ease-expo),
+        box-shadow 0.4s var(--ease-expo);
+    }
+
+    .btn-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--accent-orange);
+      transform: translateX(-102%);
+      transition: transform 0.45s var(--ease-expo);
+    }
+
+    .btn-cta:hover,
+    .btn-cta:focus-visible {
+      color: var(--ink-primary);
+      border-color: var(--accent-orange);
+      transform: scale(1.03);
+      box-shadow: 0 14px 30px var(--accent-glow);
+    }
+
+    .btn-cta:hover::before,
+    .btn-cta:focus-visible::before {
+      transform: translateX(0);
+    }
+
+    .btn-cta__arrow {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.4s var(--ease-expo);
+    }
+
+    .btn-cta:hover .btn-cta__arrow {
+      transform: translateX(4px);
+    }
+
+    /* Hero 標題旁互動式主視覺（滑鼠 3D 微傾角 + 動態跟隨光斑 + 點擊切換暖光氛圍） */
+    .hero-visual {
+      position: relative;
+      transform: translate3d(0, calc(var(--scroll-ratio) * -28px), 0);
+      will-change: transform;
+    }
+
+    .hero-interactive-card {
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --pointer-x: 65%;
+      --pointer-y: 30%;
+      --layer-shift-x: 0px;
+      --layer-shift-y: 0px;
+
+      all: unset;
+      display: block;
+      width: 100%;
+      cursor: pointer;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      transform: perspective(960px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+      transform-style: preserve-3d;
+      transition:
+        transform 0.55s var(--ease-expo),
+        border-color 0.45s var(--ease-expo),
+        box-shadow 0.45s var(--ease-expo);
+    }
+
+    .hero-interactive-card:hover {
+      border-color: var(--accent-orange);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .hero-interactive-card:focus-visible {
+      outline: 2px solid var(--accent-orange-text);
+      outline-offset: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .hero-art-viewport {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--bg-elevated);
+    }
+
+    .hero-art-media {
+      width: 100%;
+      height: 100%;
+      transform: scale(1.01) translate3d(var(--layer-shift-x), var(--layer-shift-y), 0);
+      transition:
+        transform 0.6s var(--ease-expo),
+        filter 0.55s var(--ease-expo);
+      will-change: transform;
+    }
+
+    .hero-interactive-card:hover .hero-art-media {
+      transform: scale(1.04) translate3d(var(--layer-shift-x), var(--layer-shift-y), 0);
+    }
+
+    /* 主視覺互動光影層：隨滑鼠座標移動的柔暖光斑 */
+    .hero-art-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 220px at var(--pointer-x) var(--pointer-y),
+        rgba(255, 252, 245, 0.5) 0%,
+        rgba(255, 87, 34, 0.16) 45%,
+        transparent 75%
+      );
+      opacity: 0.5;
+      transition: opacity 0.45s var(--ease-expo);
+    }
+
+    .hero-interactive-card:hover .hero-art-spotlight {
+      opacity: 1;
+    }
+
+    /* 點擊主視覺切換 3 種光影濾鏡 */
+    .hero-interactive-card[data-mood="sunset"] .hero-art-media {
+      filter: sepia(0.18) saturate(1.16) brightness(0.98);
+    }
+
+    .hero-interactive-card[data-mood="cool"] .hero-art-media {
+      filter: contrast(1.04) saturate(0.84) brightness(1.03);
+    }
+
+    .hero-frame-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      padding-inline: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .hero-mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-orange-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       5. 精選作品區（無標題、無上方選取按鈕，直式與橫式分別排列，6 張卡片僅保留點開大圖）
+       ========================================================================== */
+    .works-section {
+      padding-block: clamp(68px, 8vw, 116px);
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .works-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin-block: clamp(32px, 4.5vw, 48px);
+    }
+
+    .work-card {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition:
+        transform 0.45s var(--ease-expo),
+        box-shadow 0.45s var(--ease-expo),
+        border-color 0.45s var(--ease-expo);
+    }
+
+    /* Hover：-4px 上浮、柔和陰影與橘紅框線微調，不過度彈跳 */
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-orange);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .work-card__trigger {
+      all: unset;
+      display: block;
+      width: 100%;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .work-card__trigger:focus-visible {
+      outline: 2px solid var(--accent-orange-text);
+      outline-offset: -3px;
+      border-radius: var(--radius-md);
+    }
+
+    /* 縮圖比例：直式統一 3:4、橫式統一 16:10 */
+    .work-card__media {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-elevated);
+    }
+
+    .works-grid--portrait .work-card__media {
+      aspect-ratio: 3 / 4;
+    }
+
+    .works-grid--landscape .work-card__media {
+      aspect-ratio: 16 / 10;
+    }
+
+    /* 其他零碎作品：統一方形縮圖，點開仍顯示完整原圖 */
+    .works-grid--misc .work-card__media {
+      aspect-ratio: 1 / 1;
+    }
+
+    .works-section--more {
+      padding-top: 0;
+    }
+
+    .work-card__thumb {
+      width: 100%;
+      height: 100%;
+      transform: scale(1);
+      transition: transform 0.65s var(--ease-expo);
+      will-change: transform;
+    }
+
+    /* 縮圖 hover：1.03 倍緩慢放大 */
+    .work-card:hover .work-card__thumb {
+      transform: scale(1.03);
+    }
+
+    /* 滑鼠移上去時的光影變化層 */
+    .work-card__sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 87, 34, 0.16) 0%, transparent 48%, rgba(255, 255, 255, 0.24) 100%);
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-expo);
+    }
+
+    .work-card:hover .work-card__sheen,
+    .work-card__trigger:focus-visible .work-card__sheen {
+      opacity: 1;
+    }
+
+    .work-card__zoom-icon {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-control);
+      display: grid;
+      place-items: center;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      opacity: 0;
+      transform: scale(0.92);
+      transition:
+        opacity 0.35s var(--ease-expo),
+        transform 0.35s var(--ease-expo),
+        border-color 0.35s var(--ease-expo);
+    }
+
+    .work-card:hover .work-card__zoom-icon,
+    .work-card__trigger:focus-visible .work-card__zoom-icon {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--accent-orange);
+    }
+
+    /* ==========================================================================
+       6. 入場動態（交錯淡入上浮 20px，IntersectionObserver 觸發一次）
+       ========================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.7s var(--ease-expo),
+        transform 0.7s var(--ease-expo);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       7. 大圖檢視 Lightbox Modal
+       ========================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 36px);
+      background-color: rgba(35, 31, 27, 0.68);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-expo);
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lightbox);
+      transform: translateY(18px) scale(0.98);
+      opacity: 0;
+      transition:
+        transform 0.4s var(--ease-expo),
+        opacity 0.4s var(--ease-expo);
+    }
+
+    .lightbox-panel.is-portrait {
+      max-width: min(540px, calc(78vh * 0.75));
+    }
+
+    .lightbox.is-open .lightbox-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .lightbox-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+    }
+
+    .lightbox-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-orange-text);
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-control);
+      display: grid;
+      place-items: center;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      transition:
+        background-color 0.3s var(--ease-expo),
+        border-color 0.3s var(--ease-expo),
+        color 0.3s var(--ease-expo),
+        transform 0.3s var(--ease-expo);
+    }
+
+    .lightbox-btn:hover {
+      background-color: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: var(--ink-primary);
+      transform: scale(1.05);
+    }
+
+    .lightbox-stage {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 76vh;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .lightbox-panel.is-portrait .lightbox-stage {
+      aspect-ratio: 3 / 4;
+      max-height: 78vh;
+    }
+
+    .lightbox-stage svg,
+    .lightbox-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* ==========================================================================
+       8. 頁尾聯絡區（複製 Email 按鈕 + FB 連結 + Discord）
+       ========================================================================== */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      background-color: var(--bg-elevated);
+      border-top: 1px solid var(--border-subtle);
+      padding-block: clamp(56px, 7vw, 84px) 36px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 32px;
+      align-items: center;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .footer-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      font-weight: 400;
+      line-height: 1.25;
+      margin: 0 0 10px;
+      color: var(--ink-primary);
+    }
+
+    .footer-desc {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      max-width: 44ch;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-action {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 20px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition:
+        transform 0.35s var(--ease-expo),
+        border-color 0.35s var(--ease-expo),
+        background-color 0.35s var(--ease-expo),
+        color 0.35s var(--ease-expo),
+        box-shadow 0.35s var(--ease-expo);
+    }
+
+    .btn-action--primary {
+      background-color: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    .btn-action:hover {
+      transform: scale(1.03);
+      border-color: var(--accent-orange);
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+
+    .btn-action--primary:hover {
+      background-color: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: var(--ink-primary);
+    }
+
+    .btn-action.is-copied {
+      background-color: var(--accent-orange-text);
+      border-color: var(--accent-orange-text);
+      color: var(--bg-surface);
+    }
+
+    .copy-feedback {
+      width: 100%;
+      text-align: right;
+      margin: 10px 0 0;
+      min-height: 1.4em;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-orange-text);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 22px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       9. RWD 響應式斷點（平板 / 手機）
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        max-width: 440px;
+        width: 100%;
+        margin-inline: auto;
+      }
+
+      .works-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-actions,
+      .copy-feedback {
+        justify-content: flex-start;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links {
+        gap: 18px;
+      }
+
+      .works-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-cta,
+      .btn-action {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* ==========================================================================
+       10. 無障礙：系統開啟減少動態時，停用所有位移、縮放與轉場
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+      }
+
+      .ambient-orb,
+      .ambient-ribbon,
+      .ambient-halo,
+      .hero-visual,
+      .hero-interactive-card,
+      .hero-art-media {
+        transform: none !important;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .work-card:hover,
+      .work-card:hover .work-card__thumb,
+      .work-card:hover .work-card__zoom-icon,
+      .btn-cta:hover,
+      .btn-cta:hover .btn-cta__arrow,
+      .btn-action:hover,
+      .lightbox-btn:hover {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <!-- 整體頁面大視覺背景動畫層 -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--sun"></div>
+    <div class="ambient-orb ambient-orb--meadow"></div>
+    <div class="ambient-ribbon"></div>
+    <div class="ambient-halo"></div>
+  </div>
+
+  <!-- 頂部閱讀進度條 -->
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="progressBar"></div>
+  </div>
+
+  <!-- 導覽列 -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a class="brand-logo" href="#hero" aria-label="7UAKI 回到頂部">
+        <span class="brand-logo__dot" aria-hidden="true"></span>
+        <span>7UAKI's Portfolio</span>
+      </a>
+
+      <nav aria-label="主導覽">
+        <ul class="nav-links">
+          <li><a href="#works">WORK</a></li>
+          <li><a href="#contact">CONTACT</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero 首屏：姓名、一句話定位、互動式主視覺、1 個行動呼籲按鈕 -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-tag reveal" style="--reveal-delay: 40ms;">ILLUSTRATOR · COMMISSION OPEN</p>
+          <h1 class="hero-title reveal" id="heroTitle" style="--reveal-delay: 110ms;">7UAKI 禾火 </h1>
+          
+          <div
+            class="hero-quote reveal"
+            id="heroQuote"
+            style="--reveal-delay: 145ms;"
+            aria-label="藝術家名言自動輪播"
+            aria-live="polite"
+          >
+            <span class="hero-quote__viewport">
+              <span class="hero-quote__line" id="heroQuoteLine">
+                <span id="heroQuoteText">「藝術是個謊言，但卻是一個說真話的謊言。」</span>
+                <span class="hero-quote__author" id="heroQuoteAuthor">— 畢卡索</span>
+              </span>
+            </span>
+          </div>
+          <p class="hero-positioning reveal" style="--reveal-delay: 180ms;">
+            
+          </p>
+          <div class="reveal" style="--reveal-delay: 250ms;">
+            <a class="btn-cta" href="#works">
+              <span>瀏覽作品集</span>
+              <svg class="btn-cta__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 標題旁的互動式主視覺圖（支援滑鼠立體微傾角、動態跟隨光斑、點擊切換光影氛圍） -->
+        <div class="hero-visual reveal" style="--reveal-delay: 200ms;">
+          <button
+            type="button"
+            class="hero-interactive-card"
+            id="heroInteractiveCard"
+            data-mood="morning"
+            aria-label="互動式主視覺畫作：移動滑鼠可檢視立體光影，點擊可切換暖光氛圍"
+          >
+            <div class="hero-art-viewport">
+              <img class="hero-art-media" src="https://media.discordapp.net/attachments/1132385763246481609/1535295550725955674/43c285d7ca4f1d4a.png?ex=6b25eda7&is=6b249c27&hm=cbf0ada21d735578b486e6c3fd545b4fdf342b8fcd408576a0972b4798900fe6&format=webp&quality=lossless&width=725&height=1024" alt="7UAKI 代表插畫主視覺" style="object-fit:cover;">
+              <div class="hero-art-spotlight" aria-hidden="true"></div>
+            </div>
+            <div class="hero-frame-bar">
+              <span>點擊切換光影氛圍</span>
+              <span class="hero-mood-pill" id="heroMoodLabel">標準暖光</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精選作品區（無標題、無上方選取按鈕，依直式與橫式分別排列，點擊檢視大圖） -->
+    <section class="works-section" id="works" aria-label="精選作品區">
+      <div class="container">
+        <!-- 直式作品排列（統一 3:4 比例） -->
+        <div class="works-grid works-grid--portrait" aria-label="直式作品">
+          <!-- 直式作品 1 -->
+          <article class="work-card reveal" data-index="0" data-label="直式作品 01 / 06" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：直式作品 01" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583395970714968105/2.png?ex=6b263be9&is=6b24ea69&hm=d05b092700e57db2eb5a7e6a5e51e73531035fb5c4db2eb687e2bddf4de7f26a&format=webp&quality=lossless&width=740&height=1024" alt="7UAKI 直式作品 01" style="object-fit:cover;"> -->
+                <svg class="work-card__thumb" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wm1" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#F5E7D3" />
+                      <stop offset="100%" stop-color="#DCA57F" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="300" height="400" fill="url(#wm1)" />
+                  <circle cx="205" cy="118" r="54" fill="#C85A3B" opacity="0.86" />
+                  <path d="M88 380 C105 245, 195 245, 212 380 Z" fill="#231F1B" />
+                  <circle cx="150" cy="196" r="34" fill="#FFFDF9" />
+                  <ellipse cx="78" cy="108" rx="12" ry="6" transform="rotate(-22 78 108)" fill="#FFFDF9" opacity="0.8" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <!-- 直式作品 2 -->
+          <article class="work-card reveal" data-index="1" data-label="直式作品 02 / 06" style="--reveal-delay: 80ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：直式作品 02" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583399279651856414/2.png?ex=6b263efe&is=6b24ed7e&hm=196a3d9b80ec88ec6aeee7e5a67aa9e4a789a89fcaf18b9c8380c275b90eb86d&format=webp&quality=lossless&width=767&height=1024" alt="7UAKI 直式作品 02" style="object-fit:cover;">
+                <svg class="work-card__thumb" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="300" height="400" fill="#EFE4D2" />
+                  <rect x="65" y="54" width="170" height="292" rx="16" fill="#FFFDF9" stroke="#231F1B" stroke-width="1.5" />
+                  <circle cx="150" cy="172" r="46" fill="#B84A2A" opacity="0.9" />
+                  <circle cx="150" cy="172" r="18" fill="#FFFDF9" />
+                  <line x1="108" y1="258" x2="192" y2="258" stroke="#231F1B" stroke-width="2" />
+                  <line x1="124" y1="274" x2="176" y2="274" stroke="#5C544A" stroke-width="1.5" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <!-- 直式作品 3 -->
+          <article class="work-card reveal" data-index="2" data-label="直式作品 03 / 06" style="--reveal-delay: 160ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：直式作品 03" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583395969251278879/4.png?ex=6b263be9&is=6b24ea69&hm=d779797bf84df73b10256acab36c9f66c9f67788530c1e1e8d74cee6bd34aebb&format=webp&quality=lossless&width=715&height=1024" alt="7UAKI 直式作品 03" style="object-fit:cover;"> 
+                <svg class="work-card__thumb" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wm3" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#EADAC2" />
+                      <stop offset="100%" stop-color="#CF8D66" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="300" height="400" fill="url(#wm3)" />
+                  <circle cx="150" cy="196" r="88" fill="#FFFDF9" opacity="0.62" />
+                  <path d="M96 365 L120 220 L180 220 L204 365 Z" fill="#B84A2A" />
+                  <circle cx="150" cy="164" r="36" fill="#FFFDF9" />
+                  <path d="M112 160 C120 120, 180 120, 188 160" fill="#231F1B" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+        </div>
+
+        <div class="works-divider" aria-hidden="true"></div>
+
+        <!-- 橫式作品排列（統一 16:10 比例） -->
+        <div class="works-grid works-grid--landscape" aria-label="橫式作品">
+          <!-- 橫式作品 4 -->
+          <article class="work-card reveal" data-index="3" data-label="橫式作品 04 / 06" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：橫式作品 04" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583401419317452891/2.png?ex=6b2640fc&is=6b24ef7c&hm=63af057d245fc774f467c008488cae4d2ffae6ad804b03146e225b2170807ae9&format=webp&quality=lossless&width=1280&height=799" alt="7UAKI 橫式作品 04" style="object-fit:cover;">
+                <svg class="work-card__thumb" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wm4" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#E7C29E" />
+                      <stop offset="100%" stop-color="#B84A2A" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="480" height="300" fill="url(#wm4)" />
+                  <circle cx="118" cy="86" r="42" fill="#FFFDF9" opacity="0.82" />
+                  <rect x="92" y="155" width="296" height="84" rx="12" fill="#2B2520" />
+                  <rect x="118" y="174" width="52" height="30" rx="4" fill="#FAF5EC" />
+                  <rect x="184" y="174" width="52" height="30" rx="4" fill="#FAF5EC" />
+                  <rect x="250" y="174" width="52" height="30" rx="4" fill="#FAF5EC" />
+                  <rect x="316" y="174" width="46" height="30" rx="4" fill="#FAF5EC" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <!-- 橫式作品 5 -->
+          <article class="work-card reveal" data-index="4" data-label="橫式作品 05 / 06" style="--reveal-delay: 80ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：橫式作品 05" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583401895504912544/2.png?ex=6b26416e&is=6b24efee&hm=4afcb0281504fde2b101239b1267d0c69350a7bfc919c9df651d7f23b44944e5&format=webp&quality=lossless&width=1280&height=819" alt="7UAKI 橫式作品 05" style="object-fit:cover;"> 
+                <svg class="work-card__thumb" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="480" height="300" fill="#2F2823" />
+                  <rect x="44" y="34" width="392" height="232" rx="8" fill="none" stroke="#E9D6BB" stroke-width="1.5" opacity="0.6" />
+                  <polygon points="240,68 340,164 140,164" fill="#C85A3B" opacity="0.92" />
+                  <rect x="166" y="164" width="148" height="72" fill="#FAF5EC" />
+                  <rect x="224" y="188" width="32" height="48" fill="#231F1B" />
+                  <circle cx="372" cy="82" r="24" fill="#FAF5EC" opacity="0.88" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <!-- 橫式作品 6 -->
+          <article class="work-card reveal" data-index="5" data-label="橫式作品 06 / 06" style="--reveal-delay: 160ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：橫式作品 06" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img src="https://media.discordapp.net/attachments/1121369266558607412/1583403473955856384/3.jpg?ex=6b2642e6&is=6b24f166&hm=f26fc31e8947f38471fb364b0beef88cf01c2a3af456c2b799c0577c4f18fc24&format=webp&width=1280&height=799" alt="7UAKI 橫式作品 06" style="object-fit:cover;">
+                <svg class="work-card__thumb" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wm6" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#F5EAD8" />
+                      <stop offset="100%" stop-color="#D4AC86" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="480" height="300" fill="url(#wm6)" />
+                  <rect x="78" y="66" width="324" height="180" rx="10" fill="#463A31" />
+                  <rect x="106" y="92" width="136" height="122" rx="6" fill="#E8C28B" />
+                  <rect x="262" y="92" width="112" height="154" rx="6" fill="#B84A2A" opacity="0.9" />
+                  <circle cx="174" cy="153" r="26" fill="#FFFDF9" opacity="0.82" />
+                </svg>
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+   <!-- 其他作品區：新增零碎作品時，將下方範本複製到 works-grid--misc 裡 -->
+    <section class="works-section works-section--more" id="more-works" aria-labelledby="moreWorksHeading">
+      <div class="container">
+        <p class="footer-desc" style="margin-bottom: 28px;">
+          更多插畫、練習作品與零碎創作，將陸續更新。
+        </p>
+
+        <div class="works-grid works-grid--misc" aria-label="其他作品">
+          
+        
+          <article class="work-card reveal" data-index="6" data-label="其他作品 01" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 01" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583409724106477669/4.png?ex=6b2648b8&is=6b24f738&hm=0ff14ae9e6e22ecbaa2a05ed847795e94bd14ccd2a01fffc33f589de6e643baf&format=webp&quality=lossless&width=1536&height=858"
+                  alt="7UAKI 其他作品 01"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <article class="work-card reveal" data-index="6" data-label="其他作品 02" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 02" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583398344699420682/5.png?ex=6b263e1f&is=6b24ec9f&hm=a1f71dcae13e97dddbed6b67f0431812aade8b89abb9a839305b6e4e798d89b5&format=webp&quality=lossless&width=1280&height=804"
+                  alt="7UAKI 其他作品 02"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+          <article class="work-card reveal" data-index="6" data-label="其他作品 03" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 03" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583395969251278879/4.png?ex=6b263be9&is=6b24ea69&hm=d779797bf84df73b10256acab36c9f66c9f67788530c1e1e8d74cee6bd34aebb&format=webp&quality=lossless&width=715&height=1024"
+                  alt="7UAKI 其他作品 03"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+           <article class="work-card reveal" data-index="6" data-label="其他作品 04" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 04" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583395970714968105/2.png?ex=6b263be9&is=6b24ea69&hm=d05b092700e57db2eb5a7e6a5e51e73531035fb5c4db2eb687e2bddf4de7f26a&format=webp&quality=lossless&width=740&height=1024"
+                  alt="7UAKI 其他作品 04"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+           <article class="work-card reveal" data-index="6" data-label="其他作品 05" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 05" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583409725125558413/6.png?ex=6b2648b8&is=6b24f738&hm=f55bc4866784f232e5005b7bb3b1925e007e01b7f81e944930efef0e2dc54215&format=webp&quality=lossless&width=1536&height=911"
+                  alt="7UAKI 其他作品 05"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+           <article class="work-card reveal" data-index="6" data-label="其他作品 06" style="--reveal-delay: 0ms;">
+            <button type="button" class="work-card__trigger" aria-label="檢視大圖：其他作品 06" aria-haspopup="dialog">
+              <div class="work-card__media">
+                <img
+                  class="work-card__thumb"
+                  img src="https://media.discordapp.net/attachments/1121369266558607412/1583415133403611308/7.png?ex=6b264dc2&is=6b24fc42&hm=ce37f5fdf8a251bebe02bebb1856ccbafc8405c37dd7ffbeae5a657f4cf73005&format=webp&quality=lossless&width=1536&height=801"
+                  alt="7UAKI 其他作品 06"
+                  style="object-fit: cover;"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="work-card__sheen" aria-hidden="true"></div>
+                <span class="work-card__zoom-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </article>
+
+
+
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- 頁尾聯絡區：複製 Email 按鈕 + FB 連結 + Discord -->
+  <footer class="site-footer" id="contact" aria-labelledby="contactHeading">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h2 class="footer-heading" id="contactHeading">委託洽詢 / CONTACT</h2>
+          <p class="footer-desc">
+           歡迎透過 Email、Facebook 或 Discord 直接聯繫討論，
+            請提出您的需求、作品用途及預計交付日，我將在三個工作天內回覆您。
+          </p>
+        </div>
+
+        <div>
+          <div class="contact-actions">
+            <button type="button" class="btn-action btn-action--primary" id="copyEmailBtn" data-copy="jiang05226@gmail.com">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copyEmailText">Email：jiang05226@gmail.com</span>
+            </button>
+
+            <a
+              class="btn-action"
+              href="https://www.facebook.com/chu.zhong.tian.2025/?locale=zh_TW"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="前往 7UAKI 的 Facebook（另開新分頁）"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z" />
+              </svg>
+              <span>Facebook：Qiu Aki</span>
+            </a>
+
+            <button type="button" class="btn-action" id="copyDiscordBtn" data-copy="7uaki" aria-label="複製 Discord ID：7uaki">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.3 4.4A18.4 18.4 0 0 0 15.7 3l-.6 1.2a16.8 16.8 0 0 0-6.2 0L8.3 3a18.4 18.4 0 0 0-4.6 1.4C.8 8.8 0 13.1.4 17.3a18.7 18.7 0 0 0 5.6 2.8l1.2-1.9a12 12 0 0 1-1.9-.9l.5-.4a13.2 13.2 0 0 0 12.4 0l.5.4a12 12 0 0 1-1.9.9l1.2 1.9a18.7 18.7 0 0 0 5.6-2.8c.5-4.9-.8-9.1-3.3-12.9zM8.5 14.7c-1.1 0-2-1-2-2.3 0-1.3.9-2.3 2-2.3 1.1 0 2 1 2 2.3 0 1.3-.9 2.3-2 2.3zm7 0c-1.1 0-2-1-2-2.3 0-1.3.9-2.3 2-2.3 1.1 0 2 1 2 2.3 0 1.3-.9 2.3-2 2.3z" />
+              </svg>
+              <span id="copyDiscordText">Discord：7uaki</span>
+            </button>
+          </div>
+          <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="currentYear">2026</span> 7UAKI · All rights reserved.</span>
+        <span>7UAKI ILLUSTRATION PORTFOLIO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 大圖檢視 Lightbox -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="作品大圖檢視"
+    aria-hidden="true"
+  >
+    <div class="lightbox-panel" tabindex="-1">
+      <div class="lightbox-topbar">
+        <span class="lightbox-meta" id="lightboxMeta"></span>
+        <div class="lightbox-controls">
+          <button type="button" class="lightbox-btn" id="lightboxPrev" aria-label="上一張作品">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="lightbox-btn" id="lightboxNext" aria-label="下一張作品">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="lightbox-btn" id="lightboxClose" aria-label="關閉大圖檢視">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* Hero 標題下方：藝術家名言垂直跑馬燈（每句至少保留約 6.5 秒閱讀時間） */
+      const heroQuoteLine = document.getElementById("heroQuoteLine");
+      const heroQuoteText = document.getElementById("heroQuoteText");
+      const heroQuoteAuthor = document.getElementById("heroQuoteAuthor");
+      const artistQuotes = [
+        { author: "畢卡索", text: "藝術是個謊言，但卻是一個說真話的謊言。" },
+        { author: "達文西", text: "既然你無法做你想做的所有事，那就想你能做的事吧。" },
+        { author: "米開朗基羅", text: "繪畫時，不是用手，而是用腦。" },
+        { author: "塞尚", text: "畫畫並不意味著盲目地去複製現實，它意味著尋求各種關係的和諧。" },
+        { author: "雷諾瓦", text: "痛苦會過去，美麗會留下來。" },
+        { author: "馬諦斯", text: "創意需要勇氣。" },
+        { author: "米勒", text: "為精神自由、為永恆而畫。" },
+        { author: "羅丹", text: "真正的藝術家總是冒著危險去推到一切既存的偏見，而表現他自己所想到的東西。" }
+      ];
+      let activeQuoteIndex = 0;
+
+      if (heroQuoteLine && heroQuoteText && heroQuoteAuthor) {
+        window.setInterval(function () {
+          activeQuoteIndex = (activeQuoteIndex + 1) % artistQuotes.length;
+          const quote = artistQuotes[activeQuoteIndex];
+
+          if (prefersReducedMotion) {
+            heroQuoteText.textContent = `「${quote.text}」`;
+            heroQuoteAuthor.textContent = `— ${quote.author}`;
+            return;
+          }
+
+          heroQuoteLine.classList.add("is-exiting");
+          window.setTimeout(function () {
+            heroQuoteText.textContent = `「${quote.text}」`;
+            heroQuoteAuthor.textContent = `— ${quote.author}`;
+            heroQuoteLine.classList.remove("is-exiting");
+            heroQuoteLine.classList.add("is-entering");
+
+            window.requestAnimationFrame(function () {
+              window.requestAnimationFrame(function () {
+                heroQuoteLine.classList.remove("is-entering");
+              });
+            });
+          }, 430);
+        }, 7000);
+      }
+
+      /* ------------------------------------------------------------------------
+         1. 頂部閱讀進度條、導覽列毛玻璃與整體頁面捲動視覺視差
+         ------------------------------------------------------------------------ */
+      const progressBar = document.getElementById("progressBar");
+      const siteHeader = document.getElementById("siteHeader");
+      const rootStyle = document.documentElement.style;
+      let ticking = false;
+
+      function updateOnScroll() {
+        const scrollTop = window.scrollY || window.pageYOffset;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(Math.max(scrollTop / maxScroll, 0), 1) : 0;
+
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${ratio})`;
+        }
+
+        if (!prefersReducedMotion) {
+          rootStyle.setProperty("--scroll-ratio", ratio.toFixed(4));
+        }
+
+        if (siteHeader) {
+          siteHeader.classList.toggle("is-scrolled", scrollTop >= window.innerHeight);
+        }
+
+        ticking = false;
+      }
+
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (!ticking) {
+            window.requestAnimationFrame(updateOnScroll);
+            ticking = true;
+          }
+        },
+        { passive: true }
+      );
+      updateOnScroll();
+
+      /* ------------------------------------------------------------------------
+         2. 交錯淡入上浮（IntersectionObserver，只播放一次）
+         ------------------------------------------------------------------------ */
+      const revealNodes = document.querySelectorAll(".reveal");
+
+      if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+        revealNodes.forEach(function (node) {
+          node.classList.add("is-visible");
+        });
+      } else {
+        const revealObserver = new IntersectionObserver(
+          function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14, rootMargin: "0px 0px -28px 0px" }
+        );
+
+        revealNodes.forEach(function (node) {
+          revealObserver.observe(node);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         3. Hero 標題旁主視覺互動（滑鼠 3D 微傾角、動態跟隨光斑、點擊切換光影氛圍）
+         ------------------------------------------------------------------------ */
+      const heroCard = document.getElementById("heroInteractiveCard");
+      const heroMoodLabel = document.getElementById("heroMoodLabel");
+
+      if (heroCard) {
+        const moods = [
+          { key: "morning", label: "標準暖光" },
+          { key: "sunset", label: "夕暮濾鏡" },
+          { key: "cool", label: "冷調柔光" }
+        ];
+        let moodIndex = 0;
+
+        heroCard.addEventListener("click", function () {
+          moodIndex = (moodIndex + 1) % moods.length;
+          const nextMood = moods[moodIndex];
+          heroCard.dataset.mood = nextMood.key;
+          if (heroMoodLabel) {
+            heroMoodLabel.textContent = nextMood.label;
+          }
+        });
+
+        if (!prefersReducedMotion) {
+          let pointerTicking = false;
+          let lastPointerEvent = null;
+
+          function applyHeroTilt() {
+            if (!lastPointerEvent) {
+              pointerTicking = false;
+              return;
+            }
+            const rect = heroCard.getBoundingClientRect();
+            const relX = (lastPointerEvent.clientX - rect.left) / rect.width;
+            const relY = (lastPointerEvent.clientY - rect.top) / rect.height;
+
+            const tiltY = (relX - 0.5) * 8;
+            const tiltX = (0.5 - relY) * 8;
+            const shiftX = (0.5 - relX) * 10;
+            const shiftY = (0.5 - relY) * 10;
+
+            heroCard.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+            heroCard.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+            heroCard.style.setProperty("--pointer-x", `${(relX * 100).toFixed(1)}%`);
+            heroCard.style.setProperty("--pointer-y", `${(relY * 100).toFixed(1)}%`);
+            heroCard.style.setProperty("--layer-shift-x", `${shiftX.toFixed(1)}px`);
+            heroCard.style.setProperty("--layer-shift-y", `${shiftY.toFixed(1)}px`);
+            pointerTicking = false;
+          }
+
+          heroCard.addEventListener("pointermove", function (e) {
+            if (e.pointerType === "touch") return;
+            lastPointerEvent = e;
+            if (!pointerTicking) {
+              window.requestAnimationFrame(applyHeroTilt);
+              pointerTicking = true;
+            }
+          });
+
+          heroCard.addEventListener("pointerleave", function () {
+            lastPointerEvent = null;
+            heroCard.style.setProperty("--tilt-x", "0deg");
+            heroCard.style.setProperty("--tilt-y", "0deg");
+            heroCard.style.setProperty("--pointer-x", "65%");
+            heroCard.style.setProperty("--pointer-y", "30%");
+            heroCard.style.setProperty("--layer-shift-x", "0px");
+            heroCard.style.setProperty("--layer-shift-y", "0px");
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         4. 點擊作品卡片檢視大圖 Lightbox
+         ------------------------------------------------------------------------ */
+      const workCards = Array.from(document.querySelectorAll(".work-card"));
+      const lightbox = document.getElementById("lightbox");
+      const lightboxPanel = lightbox.querySelector(".lightbox-panel");
+      const lightboxStage = document.getElementById("lightboxStage");
+      const lightboxMeta = document.getElementById("lightboxMeta");
+      const lightboxPrev = document.getElementById("lightboxPrev");
+      const lightboxNext = document.getElementById("lightboxNext");
+      const lightboxClose = document.getElementById("lightboxClose");
+
+      let activeIndex = 0;
+      let lastFocused = null;
+
+      function renderLightboxAt(index) {
+        if (workCards.length === 0) return;
+
+        activeIndex = (index + workCards.length) % workCards.length;
+        const card = workCards[activeIndex];
+        const isPortrait = Boolean(card.closest(".works-grid--portrait"));
+        const sourceMedia = card.querySelector(".work-card__media img") || card.querySelector(".work-card__thumb");
+
+        lightboxPanel.classList.toggle("is-portrait", isPortrait);
+        lightboxStage.innerHTML = "";
+        if (sourceMedia) {
+          const clone = sourceMedia.cloneNode(true);
+          clone.removeAttribute("class");
+          if (clone.tagName === "IMG") {
+            clone.style.objectFit = "contain";
+          }
+          lightboxStage.appendChild(clone);
+        }
+
+        lightboxMeta.textContent = card.dataset.label || `作品 ${activeIndex + 1} / ${workCards.length}`;
+      }
+
+      function openLightbox(card) {
+        const idx = workCards.indexOf(card);
+        if (idx === -1) return;
+
+        lastFocused = document.activeElement;
+        renderLightboxAt(idx);
+
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        if (!lightbox.classList.contains("is-open")) return;
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+      }
+
+      workCards.forEach(function (card) {
+        const trigger = card.querySelector(".work-card__trigger");
+        if (trigger) {
+          trigger.addEventListener("click", function () {
+            openLightbox(card);
+          });
+        }
+      });
+
+      lightboxPrev.addEventListener("click", function () {
+        renderLightboxAt(activeIndex - 1);
+      });
+
+      lightboxNext.addEventListener("click", function () {
+        renderLightboxAt(activeIndex + 1);
+      });
+
+      lightboxClose.addEventListener("click", closeLightbox);
+
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (!lightbox.classList.contains("is-open")) return;
+
+        if (e.key === "Escape") {
+          closeLightbox();
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          renderLightboxAt(activeIndex - 1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          renderLightboxAt(activeIndex + 1);
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusables = lightboxPanel.querySelectorAll("button, [href]");
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         5. 複製 Email & Discord ID 按鈕
+         ------------------------------------------------------------------------ */
+      const copyEmailBtn = document.getElementById("copyEmailBtn");
+      const copyEmailText = document.getElementById("copyEmailText");
+      const copyDiscordBtn = document.getElementById("copyDiscordBtn");
+      const copyDiscordText = document.getElementById("copyDiscordText");
+      const copyFeedback = document.getElementById("copyFeedback");
+      let feedbackTimer = null;
+
+      function copyValue(text, onSuccess) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(onSuccess, function () {
+            fallbackCopy(text, onSuccess);
+          });
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "absolute";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (err) {
+          copyFeedback.textContent = `請手動複製：${text}`;
+        }
+        document.body.removeChild(temp);
+      }
+
+      function notifyCopy(btn, labelEl, originalLabel, copiedLabel, valueName, value) {
+        btn.classList.add("is-copied");
+        labelEl.textContent = copiedLabel;
+        copyFeedback.textContent = `已複製 ${valueName}（${value}）到剪貼簿`;
+
+        if (feedbackTimer) window.clearTimeout(feedbackTimer);
+        feedbackTimer = window.setTimeout(function () {
+          btn.classList.remove("is-copied");
+          labelEl.textContent = originalLabel;
+          copyFeedback.textContent = "";
+        }, 3000);
+      }
+
+      if (copyEmailBtn) {
+        const email = copyEmailBtn.dataset.copy;
+        copyEmailBtn.addEventListener("click", function () {
+          copyValue(email, function () {
+            notifyCopy(
+              copyEmailBtn,
+              copyEmailText,
+              `複製 Email：${email}`,
+              "已複製 Email",
+              "Email",
+              email
+            );
+          });
+        });
+      }
+
+      if (copyDiscordBtn) {
+        const discordId = copyDiscordBtn.dataset.copy;
+        copyDiscordBtn.addEventListener("click", function () {
+          copyValue(discordId, function () {
+            notifyCopy(
+              copyDiscordBtn,
+              copyDiscordText,
+              `Discord：${discordId}`,
+              "已複製 Discord ID",
+              "Discord ID",
+              discordId
+            );
+          });
+        });
+      }
+
+      const yearEl = document.getElementById("currentYear");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+    })();
+  </script>
+</body>
+</html>
